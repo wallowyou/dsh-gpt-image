@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GPT Image",
+    "description": "Set an OpenAI-compatible image endpoint and SK so the model can generate images and save them locally.",
+    "detail": "docs/DETAIL.md"
+  }
+}

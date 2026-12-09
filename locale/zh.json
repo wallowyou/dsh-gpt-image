@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "GPT Image",
+    "description": "填入 OpenAI 兼容的生图端点与 SK，让模型直接生成图片并保存到本机。",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,8 @@
+- insert:
+    - id: gpt-image
+      name: '@wallowyou/dsh-gpt-image'
+      config:
+        baseUrl: https://api.openai.com
+        model: gpt-image-2.6-flare
+        apiKeyEnv: GPT_IMAGE_API_KEY
+        size: 1024x1024
