@@ -1,0 +1,42 @@
+{
+  "format": 1,
+  "title": {
+    "en": "wallowyou plugins",
+    "zh": "wallowyou 插件"
+  },
+  "description": {
+    "en": "DeepSeek Harness plugins by wallowyou.",
+    "zh": "wallowyou 的 DeepSeek Harness 插件。"
+  },
+  "plugins": [
+    {
+      "name": "@wallowyou/dsh-gpt-image",
+      "title": {
+        "en": "GPT Image",
+        "zh": "GPT Image"
+      },
+      "description": {
+        "en": "Generate and edit images through an OpenAI-compatible GPT Image endpoint.",
+        "zh": "通过 OpenAI 兼容端点生成与编辑图片。"
+      },
+      "icon": "icons/gpt-image.svg",
+      "author": "wallowyou",
+      "homepage": "https://github.com/wallowyou/dsh-gpt-image#readme",
+      "repository": {
+        "url": "https://github.com/wallowyou/dsh-gpt-image"
+      },
+      "versions": [
+        {
+          "version": "0.3.0",
+          "publishTimestamp": 1796809803,
+          "source": {
+            "type": "npm"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.5 <0.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}

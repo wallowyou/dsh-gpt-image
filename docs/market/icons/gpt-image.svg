@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="GPT Image">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b9bff"/>
+      <stop offset="1" stop-color="#1554d1"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="9" width="58" height="46" rx="11" fill="url(#g)"/>
+  <rect x="9.5" y="15.5" width="45" height="33" rx="7" fill="#ffffff" fill-opacity="0.94"/>
+  <circle cx="24" cy="27" r="4.2" fill="#1554d1"/>
+  <path d="M13.5 44.5l9.5-9.5 6.5 6.5 5.5-5 8.5 8z" fill="#1554d1"/>
+  <path d="M47.5 8.5l1.7 4.3 4.3 1.7-4.3 1.7-1.7 4.3-1.7-4.3-4.3-1.7 4.3-1.7z" fill="#ffd166" stroke="#0f3f9f" stroke-width="0.9"/>
+</svg>
