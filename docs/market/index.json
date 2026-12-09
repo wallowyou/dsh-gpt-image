@@ -28,11 +28,9 @@
       "versions": [
         {
           "version": "0.3.0",
-          "publishTimestamp": 1796810529,
+          "publishTimestamp": 1796812187,
           "source": {
-            "type": "git",
-            "url": "https://github.com/wallowyou/dsh-gpt-image",
-            "commit": "0fd2f771acbf5bccd4817c7e6750f2df6d8b167b"
+            "type": "npm"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.5 <0.3.0"
