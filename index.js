@@ -70,18 +70,37 @@ function redactSecrets(text, secret) {
 }
 
 /**
+ * One actionable sentence for a failed request, keyed on the status and, for 400s,
+ * on whether the endpoint complained about the model id.
+ * @param {number} status - HTTP status the endpoint returned.
+ * @param {string} body - already-redacted response body.
+ * @param {string} model - model id this call asked for.
+ * @returns {string} the hint, or an empty string when nothing specific applies.
+ */
+function hintFor(status, body, model) {
+  if (status === 401 || status === 403) return 'the API key is missing, invalid, or lacks access to this endpoint or model'
+  if (status === 404) return 'the path is wrong: check the API URL for a duplicated or missing /v1'
+  if (status === 429) return 'rate limited or out of quota; retry later or check billing'
+  if (status === 400 && /model/i.test(body)) return `the endpoint rejected model "${model}"; check the model id and whether it is enabled for this key`
+  if (status >= 500) return 'the endpoint failed on its side; retry, and check the relay status page'
+  return ''
+}
+
+/**
  * One HTTP failure carrying the endpoint's own message, with credentials removed.
  * @param {Response} response - failed response.
  * @param {string} [secret] - credential used by the failed request.
+ * @param {string} [model] - model id the request asked for, used by the hint.
  */
-async function failure(response, secret) {
+async function failure(response, secret, model) {
   let body = ''
   try {
     body = redactSecrets((await response.text()).slice(0, 2000), secret)
   } catch (_error) {
     body = ''
   }
-  return new Error(`gpt-image: image request failed with HTTP ${String(response.status)}${body === '' ? '' : `: ${body}`}`)
+  const hint = hintFor(response.status, body, String(model ?? '') || 'the configured model')
+  return new Error(`gpt-image: image request failed with HTTP ${String(response.status)}${body === '' ? '' : `: ${body}`}${hint === '' ? '' : `\nHint: ${hint}.`}`)
 }
 
 /** Media type of one source image, from its extension. */
@@ -122,7 +141,7 @@ async function saveEntries(entries, directory, signal) {
       bytes = Buffer.from(entry.b64_json, 'base64')
     } else if (typeof entry?.url === 'string' && entry.url !== '') {
       const download = await fetch(entry.url, { signal })
-      if (!download.ok) throw await failure(download)
+      if (!download.ok) throw new Error(`gpt-image: could not download the generated image (HTTP ${String(download.status)})`)
       bytes = Buffer.from(await download.arrayBuffer())
     } else {
       throw new Error('gpt-image: the endpoint returned an entry without b64_json or url')
@@ -196,7 +215,7 @@ export function apply(ctx, config) {
         body: JSON.stringify(body),
         signal: exec.signal,
       })
-      if (!response.ok) throw await failure(response, key)
+      if (!response.ok) throw await failure(response, key, model)
       const payload = await response.json()
       const entries = Array.isArray(payload?.data) ? payload.data : []
       if (entries.length === 0) throw new Error('gpt-image: the endpoint returned no image data')
@@ -278,7 +297,7 @@ export function apply(ctx, config) {
         body: form,
         signal: exec.signal,
       })
-      if (!response.ok) throw await failure(response, key)
+      if (!response.ok) throw await failure(response, key, model)
       const payload = await response.json()
       const entries = Array.isArray(payload?.data) ? payload.data : []
       if (entries.length === 0) throw new Error('gpt-image: the endpoint returned no image data')
@@ -286,4 +305,106 @@ export function apply(ctx, config) {
       return { model, size, paths }
     },
   })
+
+  ctx.tools.register({
+    name: 'check_endpoint',
+    description: 'Check the configured GPT Image endpoint without generating anything: whether the URL is reachable, whether the stored key authenticates, and whether the configured model is offered. Use it to diagnose a misconfigured endpoint before spending an image request.',
+    parameters: {
+      type: 'object',
+      properties: {
+        model: { type: 'string', description: 'Optional model id to look for in the endpoint listing; defaults to the configured model.' },
+      },
+      additionalProperties: false,
+    },
+    output: {
+      schema: {
+        type: 'object',
+        properties: {
+          baseUrl: { type: 'string' },
+          listingUrl: { type: 'string' },
+          reachable: { type: 'boolean' },
+          authenticated: { type: 'boolean' },
+          status: { type: 'number' },
+          model: { type: 'string' },
+          modelListed: { type: 'boolean' },
+          modelCount: { type: 'number' },
+          models: { type: 'array', items: { type: 'string' } },
+          message: { type: 'string' },
+        },
+        required: ['baseUrl', 'listingUrl', 'reachable', 'authenticated', 'status', 'model', 'modelListed', 'modelCount', 'models', 'message'],
+        additionalProperties: false,
+      },
+      render: (_args, value) => [{ type: 'text', text: value.message }],
+    },
+    async execute(args, exec) {
+      const live = settings()
+      const model = typeof args?.model === 'string' && args.model.trim() !== '' ? args.model.trim() : live.model
+      const listingUrl = `${live.baseUrl}/v1/models`
+      const base = {
+        baseUrl: live.baseUrl, listingUrl, model,
+        reachable: false, authenticated: false, status: 0,
+        modelListed: false, modelCount: 0, models: [],
+      }
+      let key
+      try {
+        key = await resolveKey(ctx, live.ref)
+      } catch (error) {
+        return { ...base, message: `No key to test with. ${error instanceof Error ? error.message : String(error)}` }
+      }
+      const timeout = typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15000) : undefined
+      const signal = timeout !== undefined && typeof AbortSignal.any === 'function'
+        ? AbortSignal.any([exec.signal, timeout])
+        : exec.signal
+      let response
+      try {
+        response = await fetch(listingUrl, {
+          method: 'GET',
+          headers: { authorization: `Bearer ${key}`, accept: 'application/json' },
+          signal,
+        })
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error)
+        return {
+          ...base,
+          message: `Could not reach ${listingUrl} — the URL, DNS, proxy or TLS is failing (${reason}). Nothing was generated.`,
+        }
+      }
+      const status = response.status
+      if (!response.ok) {
+        let body = ''
+        try {
+          body = redactSecrets((await response.text()).slice(0, 400), key)
+        } catch (_error) {
+          body = ''
+        }
+        const hint = hintFor(status, body, model)
+        return {
+          ...base, reachable: true, status,
+          message: `Reached ${listingUrl} but got HTTP ${String(status)}${body === '' ? '' : `: ${body}`}${hint === '' ? '' : `\nHint: ${hint}.`}`,
+        }
+      }
+      let ids = []
+      try {
+        const payload = await response.json()
+        const entries = Array.isArray(payload?.data) ? payload.data : []
+        ids = entries.map((entry) => entry?.id).filter((id) => typeof id === 'string' && id !== '')
+      } catch (_error) {
+        ids = []
+      }
+      const listed = ids.includes(model)
+      const shown = ids.slice(0, 20)
+      const message = ids.length === 0
+        ? `Reached ${listingUrl} and the key authenticates (HTTP ${String(status)}), but the endpoint returned no model list. Generation may still work; try one small image to confirm.`
+        : listed
+          ? `Endpoint is reachable, the key authenticates, and "${model}" is offered (${String(ids.length)} models listed). Generation should work.`
+          : `Endpoint is reachable and the key authenticates, but "${model}" is not in the listing (${String(ids.length)} models). Offered: ${shown.join(', ')}${ids.length > shown.length ? ', …' : ''}`
+      return {
+        ...base, reachable: true, authenticated: true, status,
+        modelListed: listed,
+        modelCount: ids.length, models: shown,
+        message,
+      }
+    },
+  })
 }
+

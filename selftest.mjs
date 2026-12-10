@@ -22,6 +22,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(401, { 'content-type': 'application/json' }).end(JSON.stringify({ error: { message: 'Incorrect API key provided: ' + String(req.headers.authorization) + ' - check your key.' } }))
       return
     }
+    if (req.url === '/v1/models') {
+      res.writeHead(200, { 'content-type': 'application/json' })
+        .end(JSON.stringify({ data: [{ id: 'gpt-image-2.6-flare' }, { id: 'gpt-image-2.6-sunburst' }] }))
+      return
+    }
     if (req.url === '/v1/images/generations') {
       const parsed = JSON.parse(body.toString('utf8'))
       if (parsed.prompt !== 'a cat') {
@@ -82,6 +87,8 @@ const edited = await tools.get('edit_image').execute(
 const genBytes = await readFile(generated.paths[0])
 const editBytes = await readFile(edited.paths[0])
 
+const endpointCheck = await tools.get('check_endpoint').execute({}, { signal: AbortSignal.timeout(5000) })
+
 // A rejected request must not echo the credential back into the error text.
 const LEAKY_KEY = 'sk-live-abcdef123456789'
 process.env.GPT_IMAGE_BAD_KEY = LEAKY_KEY
@@ -126,7 +133,16 @@ const checks = {
     threw: Boolean(rejection),
     leakedKey: rejection ? rejection.message.includes(LEAKY_KEY) : false,
     masked: rejection ? rejection.message.includes('***') : false,
+    hasHint: rejection ? rejection.message.includes('Hint:') : false,
     message: rejection ? rejection.message.slice(0, 200) : '',
+  },
+  endpointCheck: {
+    reachable: endpointCheck.reachable,
+    authenticated: endpointCheck.authenticated,
+    status: endpointCheck.status,
+    modelListed: endpointCheck.modelListed,
+    modelCount: endpointCheck.modelCount,
+    message: endpointCheck.message,
   },
 }
 

@@ -52,6 +52,20 @@ Multipart `POST /v1/images/edits`.
 
 Both tools return absolute paths to the saved PNG files.
 
+### `check_endpoint` — diagnose without spending an image
+
+Calls `GET <API URL>/v1/models` with the stored key and reports whether the URL is reachable, whether the key authenticates, and whether the configured model is offered. Nothing is generated, so it costs no image credits. Use it when a generation fails before blaming the prompt.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| `401` / `403` | Key invalid, revoked, or not allowed for this model | Re-save the SK; check the key's permissions |
+| `404` | API URL path wrong | Fill the root only — a trailing `/v1` is stripped, don't append `/images/generations` |
+| `400` mentioning `model` | Model id not enabled for this key | Pick another model, or use **Custom…** with a valid id |
+| `429` | Rate limited or out of quota | Wait, or check billing |
+| Reachable but no model list | Relay without `/v1/models` | Generate one small image to confirm |
+
 ## Examples
 
 Ask for an image in chat — the tool call and the saved file appear in the reply:
