@@ -1,6 +1,6 @@
 {
   "name": "@wallowyou/dsh-gpt-image",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Generate and edit images through an OpenAI-compatible GPT Image endpoint, configured from DSH settings.",
   "type": "module",
   "license": "MIT",
