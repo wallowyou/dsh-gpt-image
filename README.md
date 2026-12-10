@@ -54,11 +54,11 @@ Both tools return absolute paths to the saved PNG files.
 
 ## Examples
 
-Generated from a prompt:
+Ask for an image in chat — the tool call and the saved file appear in the reply:
 
-![A gray tabby cat hugging an otter that wears an orange knitted scarf](docs/examples/generate.jpg)
+![Chat reply with the generated picture, its PNG path and the model that produced it](docs/examples/usage.jpg)
 
-Edited from that image — the cat's coat repainted, everything else unchanged:
+Then edit it — here the cat's coat was repainted and everything else kept:
 
 ![The same scene with the cat turned into an orange tabby](docs/examples/edit.jpg)
 

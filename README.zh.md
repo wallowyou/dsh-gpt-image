@@ -54,11 +54,11 @@ dsh plugin add @wallowyou/dsh-gpt-image
 
 ## 示例
 
-一句提示词生成的图：
+在对话里说一句需求，回复里直接出现图片、PNG 路径和使用的模型：
 
-![灰色虎斑猫抱着围橙色围巾的水獭](docs/examples/generate.jpg)
+![对话回复里直接展示生成结果、文件路径与模型信息](docs/examples/usage.jpg)
 
-对上面那张图做编辑——只改猫的毛色，其余保持不变：
+再对它做编辑——只改猫的毛色，其余保持不变：
 
 ![同一场景，猫变成橘色虎斑](docs/examples/edit.jpg)
 
