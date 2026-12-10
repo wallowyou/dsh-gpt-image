@@ -67,22 +67,33 @@ window.__ModuleLoader__.load({
       },
     };
 
-    const muted = { color: 'var(--dsw-alias-label-secondary, rgba(127,127,127,0.95))' };
-    const label = { display: 'block', marginBottom: 6, fontSize: 13, fontWeight: 500 };
-    const hint = { margin: '6px 0 0', fontSize: 12, lineHeight: 1.5, ...muted };
-    const input = {
-      width: '100%', boxSizing: 'border-box', padding: '8px 10px', fontSize: 13,
-      borderRadius: 8, color: 'var(--dsw-alias-label-primary, inherit)',
-      background: 'var(--dsw-alias-bg-l1, rgba(127,127,127,0.06))',
-      border: '1px solid var(--dsw-alias-border-l2, rgba(127,127,127,0.35))',
-      outline: 'none',
-    };
-    const button = {
-      padding: '7px 14px', fontSize: 13, borderRadius: 8, cursor: 'pointer',
-      color: 'var(--dsw-alias-label-primary, inherit)',
-      background: 'var(--dsw-alias-bg-l2, rgba(127,127,127,0.12))',
-      border: '1px solid var(--dsw-alias-border-l2, rgba(127,127,127,0.35))',
-    };
+    // Controls mirror the host's own settings fields: same tokens, 32px height,
+    // 14px/22px text, 0.5px l4 hairline, a custom 12px chevron on selects, and the
+    // primary button fill for Save. Class rules (not inline styles) so :focus,
+    // :hover and ::placeholder behave like the rest of the settings panel.
+    const CSS = `
+      .gpi-root { padding: 8px 0 24px; max-width: 620px; }
+      .gpi-title { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 600; color: var(--dsw-alias-label-primary, inherit); }
+      .gpi-intro { margin: 0 0 16px; font-size: 13px; line-height: 20px; color: var(--dsw-alias-label-secondary, rgba(127,127,127,0.95)); }
+      .gpi-card { border: 0.5px solid var(--dsw-alias-settings-card-stroke, rgba(127,127,127,0.25)); background: var(--dsw-alias-settings-card-fill, transparent); border-radius: var(--dsw-radius-lg, 12px); padding: 16px 18px; }
+      .gpi-field { margin-bottom: 18px; }
+      .gpi-field:last-of-type { margin-bottom: 4px; }
+      .gpi-label { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; color: var(--dsw-alias-label-secondary, rgba(127,127,127,0.95)); }
+      .gpi-hint { margin: 6px 0 0; font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, rgba(127,127,127,0.85)); }
+      .gpi-input { box-sizing: border-box; width: 100%; height: 32px; padding: 0 10px; border: 0.5px solid var(--dsw-alias-border-l4, rgba(127,127,127,0.35)); border-radius: var(--dsw-radius-md, 8px); font: inherit; font-size: 14px; line-height: 22px; background: var(--dsw-alias-bg-layer-1, rgba(127,127,127,0.06)); color: var(--dsw-alias-label-primary, inherit); }
+      .gpi-input:focus { outline: none; border-color: var(--dsw-alias-state-business-primary, #4c8dff); }
+      .gpi-input::placeholder { color: var(--dsw-alias-label-dimmed, rgba(127,127,127,0.6)); }
+      .gpi-input:disabled { opacity: 0.6; cursor: default; }
+      .gpi-select { appearance: none; padding-right: 32px; max-width: 240px; cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M3 4.5L6 7.5L9 4.5' stroke='%2381858C' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 12px 12px; }
+      .gpi-key-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+      .gpi-dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+      .gpi-status { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, rgba(127,127,127,0.85)); }
+      .gpi-actions { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+      .gpi-button { height: 32px; padding: 0 14px; border: none; border-radius: var(--dsw-radius-md, 8px); font: inherit; font-size: 13px; cursor: pointer; background: var(--dsw-alias-button-primary-fill, #1f6feb); color: var(--dsw-alias-label-primary-foreground, #fff); }
+      .gpi-button:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover, #2f7ff0); }
+      .gpi-button:disabled { opacity: 0.6; cursor: default; }
+      .gpi-message { font-size: 12px; line-height: 18px; color: var(--dsw-alias-label-tertiary, rgba(127,127,127,0.85)); }
+    `
 
     /** Settings navigation glyph: a photo frame with a sun, a ridge and a generation sparkle. */
     function SectionIcon(props) {
@@ -114,26 +125,26 @@ window.__ModuleLoader__.load({
       }
 
       function Field(props) {
-        return h('div', { style: { marginBottom: 18 } },
-          h('label', { style: label, htmlFor: props.id }, props.title),
+        return h('div', { className: 'gpi-field' },
+          h('label', { className: 'gpi-label', htmlFor: props.id }, props.title),
           h('input', {
-            id: props.id, style: input, value: props.value, placeholder: props.placeholder,
+            id: props.id, className: 'gpi-input', value: props.value, placeholder: props.placeholder,
             disabled: props.disabled, spellCheck: false,
             type: props.type || 'text',
             onChange: (event) => { props.onChange(event.target.value); },
           }),
-          props.hint ? h('p', { style: hint }, props.hint) : null);
+          props.hint ? h('p', { className: 'gpi-hint' }, props.hint) : null);
       }
 
       /** Model picker: a preset menu plus a free-text row when the saved id is not one of the presets. */
       function ModelField(props) {
         const current = String(props.value || '');
         const isPreset = PRESET_MODELS.includes(current);
-        return h('div', { style: { marginBottom: 18 } },
-          h('label', { style: label, htmlFor: 'gpt-image-model' }, props.title),
+        return h('div', { className: 'gpi-field' },
+          h('label', { className: 'gpi-label', htmlFor: 'gpt-image-model' }, props.title),
           h('select', {
             id: 'gpt-image-model',
-            style: { ...input, appearance: 'auto', cursor: props.disabled ? 'default' : 'pointer' },
+            className: 'gpi-input gpi-select',
             value: isPreset ? current : CUSTOM,
             disabled: props.disabled,
             onChange: (event) => {
@@ -143,11 +154,11 @@ window.__ModuleLoader__.load({
           ...PRESET_MODELS.map((model) => h('option', { key: model, value: model }, model)),
           h('option', { key: CUSTOM, value: CUSTOM }, props.customLabel)),
           isPreset ? null : h('input', {
-            style: { ...input, marginTop: 8 }, value: current, spellCheck: false,
+            className: 'gpi-input', style: { marginTop: 8 }, value: current, spellCheck: false,
             placeholder: props.placeholder, disabled: props.disabled,
             onChange: (event) => { props.onChange(event.target.value); },
           }),
-          props.hint ? h('p', { style: hint }, props.hint) : null);
+          props.hint ? h('p', { className: 'gpi-hint' }, props.hint) : null);
       }
 
       return function GptImageSection() {
@@ -229,52 +240,51 @@ window.__ModuleLoader__.load({
         const credentialLabel = credentialState === 'set' ? t('keySet') : credentialState === 'unset' ? t('keyUnset') : t('keyUnknown');
         const credentialDot = credentialState === 'set' ? '#2fbf71' : credentialState === 'unset' ? 'rgba(127,127,127,0.6)' : 'rgba(127,127,127,0.35)';
 
-        return h('div', { style: { padding: '8px 0 24px', maxWidth: 620 } },
-          h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 600 } }, t('title')),
-          h('p', { style: { margin: '0 0 20px', fontSize: 13, lineHeight: 1.6, ...muted } }, t('hint')),
+        return h('div', { className: 'gpi-root' },
+          h('style', { dangerouslySetInnerHTML: { __html: CSS } }),
+          h('h3', { className: 'gpi-title' }, t('title')),
+          h('p', { className: 'gpi-intro' }, t('hint')),
           snap.status !== 'ready'
-            ? h('p', { style: hint }, t('unavailable'))
+            ? h('p', { className: 'gpi-hint' }, t('unavailable'))
             : null,
           !snap.writable && snap.status === 'ready'
-            ? h('p', { style: hint }, t('readonly'))
+            ? h('p', { className: 'gpi-hint' }, t('readonly'))
             : null,
-          h(Field, {
-            id: 'gpt-image-base-url', title: t('baseUrl'), hint: t('baseUrlHint'),
-            value: draft.baseUrl ?? String(value.baseUrl || ''), onChange: edit('baseUrl'), disabled,
-            placeholder: 'https://api.openai.com',
-          }),
-          h(ModelField, {
-            title: t('model'), hint: t('modelHint'), disabled,
-            customLabel: t('customModel'), placeholder: 'gpt-image-2.6-flare',
-            value: draft.model ?? String(value.model || ''),
-            onChange: edit('model'),
-          }),
-          h(Field, {
-            id: 'gpt-image-size', title: t('size'), hint: t('sizeHint'),
-            value: draft.size ?? String(value.size || ''), onChange: edit('size'), disabled,
-            placeholder: '1024x1024',
-          }),
-          h('div', { style: { marginBottom: 18 } },
-            h('label', { style: label, htmlFor: 'gpt-image-key' }, t('apiKey')),
-            h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
-              h('span', {
-                title: credentialLabel,
-                style: { width: 8, height: 8, borderRadius: '50%', flex: '0 0 auto', background: credentialDot },
-              }),
-              h('span', { style: { fontSize: 12, ...muted } }, credentialLabel)),
-            h('input', {
-              id: 'gpt-image-key', style: { ...input, marginTop: 6 }, type: 'password',
-              value: keyText, disabled: busy, autoComplete: 'off', spellCheck: false,
-              placeholder: configured ? '••••••••' : 'sk-…',
-              onChange: (event) => { setKeyText(event.target.value); },
+          h('div', { className: 'gpi-card' },
+            h(Field, {
+              id: 'gpt-image-base-url', title: t('baseUrl'), hint: t('baseUrlHint'),
+              value: draft.baseUrl ?? String(value.baseUrl || ''), onChange: edit('baseUrl'), disabled,
+              placeholder: 'https://api.openai.com',
             }),
-            h('p', { style: hint }, t('apiKeyHint'))),
-          h('p', { style: { ...hint, marginBottom: 16 } },
-            t('endpoint') + '：' + base + '/v1/images/generations'),
-          h('div', { style: { display: 'flex', alignItems: 'center', gap: 12 } },
-            h('button', { type: 'button', style: { ...button, opacity: disabled ? 0.6 : 1 }, disabled, onClick: save },
-              busy ? t('saving') : t('save')),
-            message !== '' ? h('span', { style: { fontSize: 12, ...muted } }, message) : null));
+            h(ModelField, {
+              title: t('model'), hint: t('modelHint'), disabled,
+              customLabel: t('customModel'), placeholder: 'gpt-image-2.6-flare',
+              value: draft.model ?? String(value.model || ''),
+              onChange: edit('model'),
+            }),
+            h(Field, {
+              id: 'gpt-image-size', title: t('size'), hint: t('sizeHint'),
+              value: draft.size ?? String(value.size || ''), onChange: edit('size'), disabled,
+              placeholder: '1024x1024',
+            }),
+            h('div', { className: 'gpi-field' },
+              h('label', { className: 'gpi-label', htmlFor: 'gpt-image-key' }, t('apiKey')),
+              h('div', { className: 'gpi-key-row' },
+                h('span', { title: credentialLabel, className: 'gpi-dot', style: { background: credentialDot } }),
+                h('span', { className: 'gpi-status' }, credentialLabel)),
+              h('input', {
+                id: 'gpt-image-key', className: 'gpi-input', type: 'password',
+                value: keyText, disabled: busy, autoComplete: 'off', spellCheck: false,
+                placeholder: configured ? '••••••••' : 'sk-…',
+                onChange: (event) => { setKeyText(event.target.value); },
+              }),
+              h('p', { className: 'gpi-hint' }, t('apiKeyHint'))),
+            h('p', { className: 'gpi-hint' },
+              t('endpoint') + '：' + base + '/v1/images/generations'),
+            h('div', { className: 'gpi-actions' },
+              h('button', { type: 'button', className: 'gpi-button', disabled, onClick: save },
+                busy ? t('saving') : t('save')),
+              message !== '' ? h('span', { className: 'gpi-message' }, message) : null)));
       };
     }
 
