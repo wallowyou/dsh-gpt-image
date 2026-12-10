@@ -32,6 +32,7 @@ window.__ModuleLoader__.load({
         apiKeyHint: '只保存在本机凭据存储，不会写入配置文件。',
         keySet: '已保存',
         keyUnset: '未保存',
+        keyUnknown: '状态未知',
         save: '保存',
         saving: '保存中…',
         saved: '已保存。',
@@ -55,6 +56,7 @@ window.__ModuleLoader__.load({
         apiKeyHint: 'Stored in the local credentials store; never written to configuration.',
         keySet: 'Saved',
         keyUnset: 'Not saved',
+        keyUnknown: 'Unknown',
         save: 'Save',
         saving: 'Saving…',
         saved: 'Saved.',
@@ -102,8 +104,8 @@ window.__ModuleLoader__.load({
 
       function readCredential(ref) {
         return ctx.remote.credentials.describe([ref]).then(
-          (map) => (map && map[ref]) || null,
-          () => null,
+          (map) => (map && map[ref]) || undefined,
+          () => undefined,
         );
       }
 
@@ -153,7 +155,7 @@ window.__ModuleLoader__.load({
         const [draft, setDraft] = React.useState({});
         const [dirty, setDirty] = React.useState(false);
         const [keyText, setKeyText] = React.useState('');
-        const [credential, setCredential] = React.useState(null);
+        const [credential, setCredential] = React.useState(undefined);
         const [busy, setBusy] = React.useState(false);
         const [message, setMessage] = React.useState('');
 
@@ -164,8 +166,21 @@ window.__ModuleLoader__.load({
 
         React.useEffect(() => {
           let alive = true;
-          readCredential(ref).then((info) => { if (alive) setCredential(info); });
-          return () => { alive = false; };
+          let retry;
+          const load = (attempt) => {
+            readCredential(ref).then((info) => {
+              if (!alive) return
+              // A failed describe is "unknown", never "not saved": the key can be stored while the
+              // remote namespace is still settling right after a page load or Host restart.
+              if (info === undefined && attempt === 0) {
+                retry = setTimeout(() => { load(1) }, 1200);
+                return
+              }
+              setCredential(info)
+            });
+          };
+          load(0);
+          return () => { alive = false; if (retry !== undefined) clearTimeout(retry); };
         }, [ref]);
 
         React.useEffect(() => {
@@ -209,7 +224,10 @@ window.__ModuleLoader__.load({
           }
         };
 
-        const configured = credential !== null && credential.configured === true;
+        const credentialState = credential === undefined ? 'unknown' : credential.configured === true ? 'set' : 'unset';
+        const configured = credential !== undefined && credential.configured === true;
+        const credentialLabel = credentialState === 'set' ? t('keySet') : credentialState === 'unset' ? t('keyUnset') : t('keyUnknown');
+        const credentialDot = credentialState === 'set' ? '#2fbf71' : credentialState === 'unset' ? 'rgba(127,127,127,0.6)' : 'rgba(127,127,127,0.35)';
 
         return h('div', { style: { padding: '8px 0 24px', maxWidth: 620 } },
           h('h3', { style: { margin: '0 0 6px', fontSize: 15, fontWeight: 600 } }, t('title')),
@@ -240,10 +258,10 @@ window.__ModuleLoader__.load({
             h('label', { style: label, htmlFor: 'gpt-image-key' }, t('apiKey')),
             h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } },
               h('span', {
-                title: configured ? t('keySet') : t('keyUnset'),
-                style: { width: 8, height: 8, borderRadius: '50%', flex: '0 0 auto', background: configured ? '#2fbf71' : 'rgba(127,127,127,0.6)' },
+                title: credentialLabel,
+                style: { width: 8, height: 8, borderRadius: '50%', flex: '0 0 auto', background: credentialDot },
               }),
-              h('span', { style: { fontSize: 12, ...muted } }, configured ? t('keySet') : t('keyUnset'))),
+              h('span', { style: { fontSize: 12, ...muted } }, credentialLabel)),
             h('input', {
               id: 'gpt-image-key', style: { ...input, marginTop: 6 }, type: 'password',
               value: keyText, disabled: busy, autoComplete: 'off', spellCheck: false,

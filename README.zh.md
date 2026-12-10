@@ -4,6 +4,8 @@
 
 一个 DeepSeek Harness 组合包：通过任意 OpenAI 兼容的 GPT Image 端点，提供**图片生成**与**图片编辑**。地址、模型和 API Key 在 **设置 → GPT Image** 里配置；Key 存放在 DSH 的凭据存储中，不会写入配置文件。
 
+![设置 → GPT Image](docs/examples/settings.png)
+
 ## 安装
 
 ```sh
@@ -49,6 +51,16 @@ dsh plugin add @wallowyou/dsh-gpt-image
 | `model`、`size`、`count`、`quality`、`dir` | 同上。 |
 
 两个工具都返回保存好的 PNG 绝对路径。
+
+## 示例
+
+一句提示词生成的图：
+
+![灰色虎斑猫抱着围橙色围巾的水獭](docs/examples/generate.jpg)
+
+对上面那张图做编辑——只改猫的毛色，其余保持不变：
+
+![同一场景，猫变成橘色虎斑](docs/examples/edit.jpg)
 
 ## 行为与限制
 

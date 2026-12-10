@@ -4,6 +4,8 @@ English | [中文](README.zh.md)
 
 A DeepSeek Harness bundle that adds **image generation** and **image editing** through any OpenAI-compatible GPT Image endpoint. The endpoint, model and API key are configured in **Settings → GPT Image**; the key lives in the harness credential store, never in configuration.
 
+![Settings → GPT Image](docs/examples/settings.png)
+
 ## Install
 
 ```sh
@@ -49,6 +51,16 @@ Multipart `POST /v1/images/edits`.
 | `model`, `size`, `count`, `quality`, `dir` | Same as above. |
 
 Both tools return absolute paths to the saved PNG files.
+
+## Examples
+
+Generated from a prompt:
+
+![A gray tabby cat hugging an otter that wears an orange knitted scarf](docs/examples/generate.jpg)
+
+Edited from that image — the cat's coat repainted, everything else unchanged:
+
+![The same scene with the cat turned into an orange tabby](docs/examples/edit.jpg)
 
 ## Behaviour and limits
 

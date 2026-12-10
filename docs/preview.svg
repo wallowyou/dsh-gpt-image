@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="300" viewBox="0 0 640 300" role="img" aria-label="GPT Image: a prompt turns into a generated picture inside the chat">
+  <rect width="640" height="300" rx="18" fill="#eef1f5"/>
+  <rect x="28" y="28" width="584" height="244" rx="14" fill="#ffffff"/>
+
+  <rect x="56" y="84" width="196" height="132" rx="12" fill="#f2f5f9" stroke="#c9d3de" stroke-width="2"/>
+  <rect x="56" y="84" width="196" height="30" rx="12" fill="#dde6f0"/>
+  <circle cx="74" cy="99" r="4" fill="#8fa2b8"/>
+  <circle cx="88" cy="99" r="4" fill="#8fa2b8"/>
+  <circle cx="102" cy="99" r="4" fill="#8fa2b8"/>
+  <rect x="76" y="130" width="140" height="9" rx="4.5" fill="#94a6bb"/>
+  <rect x="76" y="150" width="112" height="9" rx="4.5" fill="#b6c4d4"/>
+  <rect x="76" y="170" width="128" height="9" rx="4.5" fill="#b6c4d4"/>
+  <rect x="76" y="190" width="72" height="9" rx="4.5" fill="#cdd8e4"/>
+
+  <path d="M272 150h44" stroke="#5b7fa8" stroke-width="6" stroke-linecap="round"/>
+  <path d="M304 136l20 14-20 14" fill="none" stroke="#5b7fa8" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <rect x="336" y="62" width="248" height="176" rx="14" fill="#ffffff" stroke="#c9d3de" stroke-width="2"/>
+  <rect x="352" y="78" width="216" height="120" rx="10" fill="#dbeafe"/>
+  <circle cx="398" cy="112" r="14" fill="#f7c948"/>
+  <path d="M352 198l58-58 50 50 38-34 70 66v-24a10 10 0 0 0-10-10H362a10 10 0 0 0-10 10z" fill="#3b82f6"/>
+  <path d="M352 198l58-58 50 50 38-34 70 66z" fill="#2563eb"/>
+  <rect x="352" y="212" width="128" height="8" rx="4" fill="#94a6bb"/>
+  <rect x="352" y="226" width="86" height="8" rx="4" fill="#c1cddb"/>
+
+  <g transform="translate(536 44)">
+    <circle r="22" fill="#16a34a"/>
+    <path d="M-9 0l6.5 7L10-8" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

@@ -1,6 +1,6 @@
 {
   "name": "@wallowyou/dsh-gpt-image",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Generate and edit images through an OpenAI-compatible GPT Image endpoint, configured from DSH settings.",
   "type": "module",
   "license": "MIT",
@@ -33,6 +33,9 @@
     "cordis.patch.yml",
     "locale/*.json",
     "docs/DETAIL.md",
+    "docs/DETAIL.zh.md",
+    "docs/preview.svg",
+    "docs/examples",
     "icon.svg",
     "README.md",
     "README.zh.md",
@@ -45,11 +48,15 @@
     "@deepseek-ai/schemastery": "3.19.0"
   },
   "dsh": {
-    "bundle": { "patch": "./cordis.patch.yml" },
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
     "client": {
       "platform": "web",
       "immediately": true,
-      "inject": ["@deepseek-ai/dsh-client-ui-settings"]
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-settings"
+      ]
     }
   }
 }

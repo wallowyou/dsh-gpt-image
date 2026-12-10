@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GPT Image",
-    "description": "填入 OpenAI 兼容的生图端点与 SK，让模型直接生成图片并保存到本机。",
-    "detail": "docs/DETAIL.md"
+    "description": "通过 OpenAI 兼容的 GPT Image 端点生成与编辑图片。在 设置 → GPT Image 里填入地址与 SK 后，直接让模型出图：generate_image 按提示词生成，edit_image 修改你提供的图片。结果保存为本机 PNG，SK 只存放在凭据存储中。仅实现 /v1/images/generations 与 /v1/images/edits。",
+    "detail": "docs/DETAIL.zh.md"
   }
 }

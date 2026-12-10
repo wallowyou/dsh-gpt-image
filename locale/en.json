@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "GPT Image",
-    "description": "Set an OpenAI-compatible image endpoint and SK so the model can generate images and save them locally.",
+    "description": "Generate and edit images through an OpenAI-compatible GPT Image endpoint. Fill in the endpoint and SK under Settings → GPT Image, then ask for an image: generate_image creates one from a prompt, edit_image changes images you supply. Results are saved as PNG files on this machine and the SK stays in the credential store. Only /v1/images/generations and /v1/images/edits are implemented.",
     "detail": "docs/DETAIL.md"
   }
 }
